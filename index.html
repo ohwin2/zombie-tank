@@ -54,11 +54,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #hint{transition:opacity .8s}#hint.gone{opacity:0}
 @media(max-width:600px){#top{right:136px;gap:4px}.seg{padding:3px 8px;min-height:28px}.seg b{font-size:16px}.mini{width:36px}.st{font-size:14px}.chip .fu{display:none}.chip .sh{display:inline}.chip{padding:2px 6px}}
 @media(hover:none){#bot{left:10px;transform:none;max-width:calc(100vw - 120px);flex-wrap:wrap}}
+.buffs{display:flex;gap:4px}.buffs:empty{display:none}
+.bf{position:relative;overflow:hidden;background:rgba(16,19,13,.6);border-radius:16px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--c);backdrop-filter:blur(3px);box-shadow:inset 0 0 0 1.5px var(--c)}
+.bf i{position:absolute;left:0;bottom:0;height:3px;background:var(--c);width:var(--w)}
 #radar{position:absolute;top:12px;right:12px;width:160px;height:84px;pointer-events:none}
 #hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:rgba(243,239,228,.7);background:var(--card);padding:6px 10px;border-radius:8px;pointer-events:none}
-#ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,12,8,.55);padding:16px}
+#ov{position:absolute;inset:0;display:grid;place-items:center;overflow-y:auto;background:rgba(10,12,8,.55);padding:16px}
 #ov.hide{display:none}
-.box{background:var(--card);border:1px solid rgba(255,138,61,.35);border-radius:16px;padding:28px clamp(20px,4vw,36px);max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.box{max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--card);border:1px solid rgba(255,138,61,.35);border-radius:16px;padding:28px clamp(20px,4vw,36px);max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .box h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(36px,8vw,52px);line-height:1.05;margin:0 0 8px;color:var(--o);text-wrap:balance}
 .box h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 8px}
 .box p{margin:6px 0;color:rgba(243,239,228,.85)}
@@ -88,6 +91,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="bot">
     <div class="skb none" id="skBox"><div class="ring" id="skRing"><span id="skIcon">?</span></div><div><div id="hSkill">스킬 없음</div><div class="lv" id="hSkLv"></div></div></div>
     <div class="wep" id="hWep"></div>
+    <div class="buffs" id="hBuff"></div>
   </div>
   <canvas id="radar" width="160" height="84"></canvas>
   <div id="hint">WASD·방향키 이동 · Shift 부스터 · 조준과 사격은 자동 · P 일시정지</div>
@@ -114,7 +118,8 @@ const COLS=['#e86a4a','#f2b134','#4aa3e8','#d46ad4','#eeeeee','#5ed1b4','#ff8fa3
 
 let st='menu',stage=1,tank,zs,ss,trail,hist,bul,parts,pops,rescued,lost,kills,goal,lostMax,zT,sT,time=0,camX=0,camY=0,ox=0,oy=0,shake=0,bFade=1;
 const WEP={spread:{n:'확산',c:'#4aa3e8',max:5},rapid:{n:'연사',c:'#f2b134',max:6},power:{n:'화력',c:'#e5484d',max:4},pierce:{n:'관통',c:'#d46ad4',max:3}};
-const ITEM={...WEP,repair:{n:'수리',c:'#6fcf6a'}};
+const BUFF={haste:{n:'신속',c:'#5ee3a1',dur:10,d:'이동 속도 +45%'},frenzy:{n:'광폭',c:'#ff6b9d',dur:8,d:'공격 속도 ×2'}};
+const ITEM={...WEP,repair:{n:'수리',c:'#6fcf6a'},...BUFF};
 const newWep=()=>({spread:1,rapid:1,power:1,pierce:0});
 let wep=newWep(),wepStart=newWep(),total=0,scoreStart=0,sc,items=[];
 const SKILL={
@@ -175,7 +180,7 @@ function spawnZ(){const c=cfg(),e=rnd(-HALF,HALF),s=Math.floor(Math.random()*4);
 function spawnSurv(){let x,y,n=0;do{x=rnd(-850,850);y=rnd(-850,850);n++}while(n<80&&(Math.max(Math.abs(x),Math.abs(y))<260||Math.hypot(x-tank.x,y-tank.y)<240||inObs(x,y,22)));
   ss.push({x,y,hp:100,col:COLS[Math.floor(Math.random()*COLS.length)],ph:rnd(0,9),wt:0,wx:0,wy:0,att:0,scared:false,mv:false});}
 function init(){const c=cfg();goal=c.goal;lostMax=c.lostMax;
-  tank={x:150,y:150,vx:0,vy:0,ang:-2.36,tur:-2.36,hp:100,cd:0,flash:0,hit:0,boost:100,blk:false,bdl:0,bOn:false};
+  tank={x:150,y:150,vx:0,vy:0,ang:-2.36,tur:-2.36,hp:100,cd:0,flash:0,hit:0,boost:100,blk:false,bdl:0,bOn:false,bf:{haste:0,frenzy:0}};
   zs=[];ss=[];trail=[];hist=[{x:150,y:150}];bul=[];parts=[];pops=[];rescued=0;lost=0;kills=0;zT=1.5;sT=0;items=[];
   sc={res:0,bonus:0,kill:0,best:0};wepStart={...wep};skillStart={...skill};fx=[];fires=[];skill.cd=0;scoreStart=total;
   genMap();
@@ -199,7 +204,7 @@ function update(dt){
   else if((tank.bdl-=dt)<=0)tank.boost=Math.min(100,tank.boost+18*dt);
   if(tank.blk&&tank.boost>=35)tank.blk=false;
   tank.bOn=bOn;
-  const sp=(240-Math.min(70,trail.length*4))*(bOn?1.8:1),k=Math.min(1,dt*(bOn?10:7));
+  const sp=(240-Math.min(70,trail.length*4))*(bOn?1.8:1)*(tank.bf.haste>0?1.45:1),k=Math.min(1,dt*(bOn?10:7));
   if(bOn&&Math.random()<dt*60){const c=Math.cos(tank.ang),s2=Math.sin(tank.ang),bx=tank.x-c*26,by=tank.y-s2*26;
     parts.push({x:bx+rnd(-6,6),y:by+rnd(-6,6),z:10,vx:-c*rnd(60,140),vy:-s2*rnd(60,140),vz:rnd(20,60),life:rnd(.15,.35),col:Math.random()<.5?'#4ad7ff':'#ffb347',s:rnd(3,5)});}
   tank.vx+=(wx*sp-tank.vx)*k;tank.vy+=(wy*sp-tank.vy)*k;
@@ -210,14 +215,15 @@ function update(dt){
   trail.forEach((s,i)=>{const p=hist[Math.max(0,hist.length-1-(i+1)*6)];const f=Math.min(1,dt*12);s.x+=(p.x-s.x)*f;s.y+=(p.y-s.y)*f;s.mv=spd>20;});
 
   // aim & fire
-  tank.cd-=dt;tank.flash-=dt;tank.hit-=dt;
+  tank.cd-=dt;tank.flash-=dt;for(const b in tank.bf)tank.bf[b]=Math.max(0,tank.bf[b]-dt);
+  if(tank.bf.haste>0&&spd>40&&Math.random()<dt*40){const c=Math.cos(tank.ang),s2=Math.sin(tank.ang);parts.push({x:tank.x-c*22+rnd(-14,14),y:tank.y-s2*22+rnd(-14,14),z:rnd(2,14),vx:-c*40,vy:-s2*40,vz:10,life:.3,col:'#5ee3a1',s:3});}tank.hit-=dt;
   let aim=null,near=false;
   // auto-aim: nearest zombie in range, zombies attacking people count as closer
   {let nd=540,n=null;for(const z of zs){const d=dist(z,tank),w=(!z.mv&&z.tgt!==tank)?d*.6:d;if(d<540&&w<nd){nd=w;n=z}}
    if(n){aim=Math.atan2(n.y-tank.y,n.x-tank.x);near=true}else if(spd>15)aim=tank.ang;}
-  if(aim!==null)tank.tur+=clamp(angDiff(aim,tank.tur),-10*dt,10*dt);
+  if(aim!==null)tank.tur+=clamp(angDiff(aim,tank.tur),-(tank.bf.frenzy>0?16:10)*dt,(tank.bf.frenzy>0?16:10)*dt);
   const fire=near&&Math.abs(angDiff(aim,tank.tur))<.25;
-  if(fire&&tank.cd<=0){tank.cd=.17*Math.pow(.8,wep.rapid-1);tank.flash=.06;const n=wep.spread,gap=.13;
+  if(fire&&tank.cd<=0){tank.cd=.17*Math.pow(.8,wep.rapid-1)*(tank.bf.frenzy>0?.5:1);tank.flash=.06;const n=wep.spread,gap=.13;
     for(let j=0;j<n;j++){const a=tank.tur+(j-(n-1)/2)*gap,cx=Math.cos(a),sy=Math.sin(a);
       bul.push({x:tank.x+cx*38,y:tank.y+sy*38,vx:cx*820,vy:sy*820,life:.75,dmg:wep.power,pierce:wep.pierce,hits:new Set()});}
     snd(200,.09,'square',.025,60);}
@@ -233,7 +239,7 @@ function update(dt){
     if(z.crush){burst(z.x,z.y,'#7a1f1f',14,4);burst(z.x,z.y,'#3f5f22',10,4);decor.push({x:z.x,y:z.y,r:rnd(12,20),k:.55});snd(60,.18,'square',.05,30);shake=Math.min(6,shake+1.5);}
     else snd(90,.14,'sawtooth',.03,40);
     if(Math.random()<(z.big?.3:.06)){const open=Object.keys(WEP).filter(k=>wep[k]<WEP[k].max);
-      const t=open.length&&Math.random()>.15?open[Math.floor(Math.random()*open.length)]:'repair';
+      const rr=Math.random(),t=rr<.28?(Math.random()<.5?'haste':'frenzy'):open.length&&rr>.4?open[Math.floor(Math.random()*open.length)]:'repair';
       {const it={x:clamp(z.x,-860,860),y:clamp(z.y,-860,860),t,life:14,ph:rnd(0,6)};hitObs(it,16);items.push(it);}}
     if(z.big&&Math.random()<.25){const ks=Object.keys(SKILL),sk=skill.id&&skill.lv<SMAX&&Math.random()<.4?skill.id:ks[Math.floor(Math.random()*ks.length)];
       {const it={x:clamp(z.x+22,-860,860),y:clamp(z.y-22,-860,860),t:'skill',s:sk,life:18,ph:rnd(0,6)};hitObs(it,18);items.push(it);}}}}
@@ -243,7 +249,8 @@ function update(dt){
         if(skill.id===it.s){skill.lv=Math.min(SMAX,skill.lv+1);pop(it.x,it.y,S.n+' Lv'+skill.lv+(skill.lv>=SMAX?' MAX':''),S.c);}
         else{skill={...newSkill(),id:it.s,lv:1};pop(it.x,it.y,'새 스킬: '+S.n,S.c);}
         burst(it.x,it.y,S.c,24,24);[660,880,1320].forEach((f,k)=>setTimeout(()=>snd(f,.16,'triangle',.05),k*80));continue;}
-      if(it.t==='repair'){tank.hp=Math.min(100,tank.hp+35);pop(it.x,it.y,'수리 +35','#6fcf6a');}
+      if(BUFF[it.t]){const B2=BUFF[it.t];tank.bf[it.t]=Math.min(B2.dur*2,tank.bf[it.t]+B2.dur);pop(it.x,it.y,B2.n+'! '+B2.d,B2.c);}
+      else if(it.t==='repair'){tank.hp=Math.min(100,tank.hp+35);pop(it.x,it.y,'수리 +35','#6fcf6a');}
       else{wep[it.t]=Math.min(WEP[it.t].max,wep[it.t]+1);pop(it.x,it.y,WEP[it.t].n+' Lv'+wep[it.t]+(wep[it.t]>=WEP[it.t].max?' MAX':''),WEP[it.t].c);}
       burst(it.x,it.y,ITEM[it.t].c,12,20);[880,1175].forEach((f,k)=>setTimeout(()=>snd(f,.12,'square',.04),k*70));continue;}
     if(it.life<=0)items.splice(i,1);}
@@ -254,9 +261,10 @@ function update(dt){
     const t=z.tgt,dx=t.x-z.x,dy=t.y-z.y,d=Math.hypot(dx,dy)||1,reach=t===tank?z.r+20:z.r+7;
     const zf=z.slow>0?.25:1;if(d>reach){let mx=dx/d,my=dy/d;if(z.side){mx+=-dy/d*z.side*1.6;my+=dx/d*z.side*1.6;const m=Math.hypot(mx,my);mx/=m;my/=m;}
       z.x+=mx*z.sp*zf*dt;z.y+=my*z.sp*zf*dt;z.mv=true}
+    else{z.mv=false;if(t===tank){tank.hp-=(z.big?20:11)*dt;tank.hit=.12}else{t.hp-=(z.big?70:40)*dt;t.att=.3;t.alert=1.5}}
+    // stuck detection: sidestep around obstacles when barely moving
     if((z.chk=(z.chk||0)-dt)<=0){z.chk=.45;if(z.mv&&z.lx!==undefined&&Math.hypot(z.x-z.lx,z.y-z.ly)<z.sp*zf*.45*.35){z.side=Math.random()<.5?1:-1;z.sideT=1.1;}z.lx=z.x;z.ly=z.y;}
     if((z.sideT=(z.sideT||0)-dt)<=0)z.side=0;
-    else{z.mv=false;if(t===tank){tank.hp-=(z.big?20:11)*dt;tank.hit=.12}else{t.hp-=(z.big?70:40)*dt;t.att=.3;t.alert=1.5}}
     const s=iso(dx/d,dy/d);z.fx=s[0];z.fy=s[1];}
   for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=(a.r+b.r)*.8;
     if(d<m&&d>0){const p=(m-d)/2/d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p;}}
@@ -438,6 +446,12 @@ function drawTank(){
 
 function drawItem(it){
   if(it.life<3&&Math.sin(time*20)>0)return;
+  if(BUFF[it.t]){const c=BUFF[it.t].c,g=P(it.x,it.y),h=18+Math.sin(time*5+it.ph)*4,cy=g[1]-h;
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(g[0],g[1],10,5,0,0,7);ctx.fill();
+    const gl=ctx.createRadialGradient(g[0],cy,0,g[0],cy,30);gl.addColorStop(0,c+'bb');gl.addColorStop(1,c+'00');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(g[0],cy,30,0,7);ctx.fill();
+    const sg=ctx.createRadialGradient(g[0]-4,cy-4,1,g[0],cy,12);sg.addColorStop(0,'#ffffff');sg.addColorStop(.35,c);sg.addColorStop(1,'#1b1e17');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(g[0],cy,12,0,7);ctx.fill();
+    ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(g[0],cy,15+Math.sin(time*8)*1.5,0,7);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='900 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText(it.t==='haste'?'≫':'✦',g[0],cy+4);return;}
   if(it.t==='skill'){const S=SKILL[it.s],g=P(it.x,it.y),h=24+Math.sin(time*3+it.ph)*5,cy=g[1]-h;
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(g[0],g[1],13,6,0,0,7);ctx.fill();
     const gl=ctx.createRadialGradient(g[0],cy,0,g[0],cy,40);gl.addColorStop(0,S.c+'cc');gl.addColorStop(1,S.c+'00');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(g[0],cy,40,0,7);ctx.fill();
@@ -538,7 +552,8 @@ let lastH='';
 let lastRes=0;
 function hud(){
   const tot=skill.id&&SCD[skill.id]?SCD[skill.id](skill.lv):0,pct=skill.id?(tot?Math.round((1-Math.max(0,skill.cd)/tot)*100):100):0;
-  const k=[stage,rescued,goal,lost,lostMax,skill.id,skill.lv,pct,total,tank.blk,tank.bOn,Math.round(tank.boost),wep.spread,wep.rapid,wep.power,wep.pierce].join();if(k===lastH)return;lastH=k;
+  const k=[stage,rescued,goal,lost,lostMax,skill.id,skill.lv,pct,total,tank.blk,tank.bOn,Math.round(tank.boost),Math.ceil(tank.bf.haste*4),Math.ceil(tank.bf.frenzy*4),wep.spread,wep.rapid,wep.power,wep.pierce].join();if(k===lastH)return;lastH=k;
+  $('hBuff').innerHTML=Object.keys(BUFF).filter(b=>tank.bf[b]>0).map(b=>`<span class="bf" style="--c:${BUFF[b].c};--w:${Math.min(100,tank.bf[b]/BUFF[b].dur*100)}%">${BUFF[b].n} ${Math.ceil(tank.bf[b])}s<i></i></span>`).join('');
   $('hStage').textContent='스테이지 '+stage;$('hRes').textContent=rescued;$('hGoal').textContent=goal;$('bRes').style.width=Math.min(100,rescued/goal*100)+'%';
   if(rescued!==lastRes){const g=$('hRes').closest('.seg');g.classList.remove('flash');void g.offsetWidth;if(rescued>lastRes)g.classList.add('flash');lastRes=rescued;}
   $('hPips').innerHTML=Array.from({length:lostMax},(_,i)=>`<i class="${i<lost?'on':''}"></i>`).join('');
@@ -551,6 +566,8 @@ function hud(){
   $('hWep').innerHTML=Object.keys(WEP).map(w=>`<span class="chip" style="--c:${WEP[w].c}"><span class="fu">${WEP[w].n}</span><span class="sh">${WEP[w].n[0]}</span> <b>${wep[w]>=WEP[w].max?'MAX':wep[w]}</b></span>`).join('');
 }
 function drawTankHud(){
+  for(const b of Object.keys(BUFF))if(tank.bf[b]>0&&(tank.bf[b]>2||Math.sin(time*14)>0)){flat();const k=(time*1.6+(b==='frenzy'?.5:0))%1;
+    ctx.strokeStyle=BUFF[b].c;ctx.globalAlpha=.8*(1-k);ctx.lineWidth=3;ctx.beginPath();ctx.arc(tank.x,tank.y,30+k*26,0,7);ctx.stroke();ctx.globalAlpha=1;scr();}
   const p=P(tank.x,tank.y),x=p[0],y=p[1]-56,w=48,hp=Math.max(0,tank.hp)/100;
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-w/2-1,y-1,w+2,7);
   ctx.fillStyle=hp>.5?'#6fcf6a':hp>.25?'#f2b134':'#e5484d';ctx.fillRect(x-w/2,y,w*hp,5);
@@ -565,7 +582,7 @@ function show(html,btns){box.innerHTML=html+'<div class="btns">'+btns.map((b,i)=
   btns.forEach((b,i)=>$('ob'+i).onclick=()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}b[1]()});ov.classList.remove('hide');setTimeout(()=>$('ob0').focus(),0);}
 let hintT=0;function play(){ov.classList.add('hide');st='play';clearTimeout(hintT);$('hint').classList.remove('gone');hintT=setTimeout(()=>$('hint').classList.add('gone'),8000);}
 function menu(){st='menu';show(`<h1>좀비탱크</h1><p>좀비로 뒤덮인 도시. 생존자에게 닿으면 탱크 뒤로 줄을 서서 따라옵니다. 행렬을 이끌고 중앙 대피소로 돌아오세요.</p>
-<ul><li><b>이동</b> WASD·방향키 (모바일: 화면 왼쪽 드래그)</li><li><b>부스터</b> Shift (모바일: 오른쪽 아래 버튼) — 게이지가 남아 있는 동안 고속 이동, 쉬면 다시 충전</li><li><b>사격</b> 자동 — 사거리 안의 좀비를 알아서 조준·발사, 사람을 공격 중인 좀비부터</li><li><b>구조</b> 주황 점선 구역에 들어가면 행렬 전원 구조 · 1명당 100점, 한 번에 많이 데려올수록 보너스</li><li><b>스킬</b> 대형 좀비가 가끔 떨어뜨리는 스킬 보석 — 하나만 보유, 같은 스킬은 최대 Lv5까지 강화, 다른 스킬을 먹으면 교체되고 Lv1부터</li><li><b>아이템</b> 좀비가 떨어뜨리는 상자로 확산·연사·화력·관통 강화</li><li><b>지형</b> 스테이지마다 건물·차량·바리케이드가 새로 배치됩니다. 차·상자·바리케이드는 부스터로 들이받으면 부서져요</li><li><b>밟기</b> 달리는 탱크로 작은 좀비를 밟아 처치할 수 있어요 (대형 좀비는 밀려날 뿐)</li><li><b>주의</b> 좀비는 행렬도 공격합니다. 희생자가 한도에 닿으면 실패</li></ul>${best?`<p>최고 점수 <b>${best.toLocaleString()}</b></p>`:''}`,[['작전 시작',fresh]]);}
+<ul><li><b>이동</b> WASD·방향키 (모바일: 화면 왼쪽 드래그)</li><li><b>부스터</b> Shift (모바일: 오른쪽 아래 버튼) — 게이지가 남아 있는 동안 고속 이동, 쉬면 다시 충전</li><li><b>사격</b> 자동 — 사거리 안의 좀비를 알아서 조준·발사, 사람을 공격 중인 좀비부터</li><li><b>구조</b> 주황 점선 구역에 들어가면 행렬 전원 구조 · 1명당 100점, 한 번에 많이 데려올수록 보너스</li><li><b>스킬</b> 대형 좀비가 가끔 떨어뜨리는 스킬 보석 — 하나만 보유, 같은 스킬은 최대 Lv5까지 강화, 다른 스킬을 먹으면 교체되고 Lv1부터</li><li><b>아이템</b> 좀비가 떨어뜨리는 상자로 확산·연사·화력·관통 강화 · 빛나는 구슬은 잠깐 동안 버프 (신속: 이동 속도↑, 광폭: 공격 속도↑)</li><li><b>지형</b> 스테이지마다 건물·차량·바리케이드가 새로 배치됩니다. 차·상자·바리케이드는 부스터로 들이받으면 부서져요</li><li><b>밟기</b> 달리는 탱크로 작은 좀비를 밟아 처치할 수 있어요 (대형 좀비는 밀려날 뿐)</li><li><b>주의</b> 좀비는 행렬도 공격합니다. 희생자가 한도에 닿으면 실패</li></ul>${best?`<p>최고 점수 <b>${best.toLocaleString()}</b></p>`:''}`,[['작전 시작',fresh]]);}
 function fresh(){stage=1;wep=newWep();skill=newSkill();total=0;init();play();}
 function saveBest(){const nb=total>best;if(nb){best=total;try{localStorage.setItem('tankRescueBest',best)}catch(e){}}return nb;}
 function end(kind,why){st=kind;
