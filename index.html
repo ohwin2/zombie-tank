@@ -189,7 +189,32 @@ function init(){const c=cfg();goal=c.goal;lostMax=c.lostMax;
 function pushOut(o,r,m0=B){const m=m0+r;if(Math.abs(o.x)<m&&Math.abs(o.y)<m){const dx=m-Math.abs(o.x),dy=m-Math.abs(o.y);if(dx<dy)o.x=(o.x<0?-1:1)*m;else o.y=(o.y<0?-1:1)*m;}}
 function burst(x,y,col,n,h=14){for(let i=0;i<n;i++){const a=rnd(0,6.3),s=rnd(40,160);parts.push({x,y,z:h,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rnd(60,200),life:rnd(.4,.9),col,s:rnd(2,4)});}}
 function pop(x,y,txt,col){pops.push({x,y,txt,col,t:0});}
-function killS(s){s.dead=true;lost++;burst(s.x,s.y,'#b3262a',14);pop(s.x,s.y,'희생...','#ff6b6b');zs.push(makeZ(s.x,s.y,false));snd(140,.35,'sawtooth',.04,45);}
+/* survivor death: scream -> wet splat -> zombie groan as they turn; quieter when far from the tank */
+let noiseBuf=null;
+function noise(t0,d,v,f0,f1,q){const b=noiseBuf||(noiseBuf=(()=>{const n=ac.sampleRate,bf=ac.createBuffer(1,n,n),c=bf.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;return bf})());
+  const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f0,t0);fl.frequency.exponentialRampToValueAtTime(f1,t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);src.connect(fl).connect(g).connect(ac.destination);src.start(t0);src.stop(t0+d+.05);}
+function deathSfx(s){if(!ac)return;try{
+  const dd=Math.hypot(s.x-tank.x,s.y-tank.y),vol=clamp(1.15-dd/700,.25,1),t0=ac.currentTime,pitch=rnd(.85,1.2);
+  // scream: two detuned voices through a vocal-ish formant, falling pitch with vibrato
+  const fm=ac.createBiquadFilter();fm.type='bandpass';fm.frequency.value=1100*pitch;fm.Q.value=2.2;
+  const sg=ac.createGain();sg.gain.setValueAtTime(.0001,t0);sg.gain.exponentialRampToValueAtTime(.09*vol,t0+.04);sg.gain.setValueAtTime(.09*vol,t0+.3);sg.gain.exponentialRampToValueAtTime(.0001,t0+.75);
+  fm.connect(sg).connect(ac.destination);
+  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=7.5;lg.gain.value=28*pitch;lfo.connect(lg);lfo.start(t0);lfo.stop(t0+.8);
+  for(const det of [0,9]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(820*pitch+det,t0);o.frequency.linearRampToValueAtTime(980*pitch+det,t0+.12);
+    o.frequency.exponentialRampToValueAtTime(260*pitch,t0+.75);lg.connect(o.frequency);o.connect(fm);o.start(t0);o.stop(t0+.8);}
+  noise(t0,.55,.035*vol,2600,900,1.2);                 // breathy edge of the scream
+  noise(t0+.42,.22,.16*vol,700,180,.9);                // wet splat
+  const th=ac.createOscillator(),tg=ac.createGain();th.type='sine';th.frequency.setValueAtTime(120,t0+.42);th.frequency.exponentialRampToValueAtTime(45,t0+.62);
+  tg.gain.setValueAtTime(.0001,t0+.42);tg.gain.exponentialRampToValueAtTime(.18*vol,t0+.44);tg.gain.exponentialRampToValueAtTime(.0001,t0+.65);th.connect(tg).connect(ac.destination);th.start(t0+.42);th.stop(t0+.7);
+  // zombie groan as the body rises
+  const t1=t0+.85,gf=ac.createBiquadFilter(),gg=ac.createGain(),tr=ac.createOscillator(),tgn=ac.createGain();gf.type='lowpass';gf.frequency.value=520;gf.Q.value=6;
+  gg.gain.setValueAtTime(.0001,t1);gg.gain.exponentialRampToValueAtTime(.08*vol,t1+.18);gg.gain.exponentialRampToValueAtTime(.0001,t1+1.1);
+  tr.frequency.value=11;tgn.gain.value=.035*vol;tr.connect(tgn).connect(gg.gain);tr.start(t1);tr.stop(t1+1.15);
+  for(const f of [92,96.5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*pitch,t1);o.frequency.linearRampToValueAtTime(f*.78*pitch,t1+1.1);o.connect(gf);o.start(t1);o.stop(t1+1.15);}
+  gf.connect(gg).connect(ac.destination);
+}catch(e){}}
+function killS(s){s.dead=true;lost++;burst(s.x,s.y,'#b3262a',14);pop(s.x,s.y,'희생...','#ff6b6b');zs.push(makeZ(s.x,s.y,false));deathSfx(s);}
 
 /* ---------- update ---------- */
 function update(dt){
@@ -276,13 +301,17 @@ function update(dt){
   // survivors
   for(let i=ss.length-1;i>=0;i--){const s=ss[i];s.att-=dt;s.alert=(s.alert||0)-dt;
     if(s.hp<=0){killS(s);ss.splice(i,1);continue}
-    if(dist(s,tank)<34){ss.splice(i,1);trail.push(s);pop(s.x,s.y,'합류!','#ffd27a');snd(660,.14,'triangle',.05,990);continue}
-    let nz=null,nd=150;for(const z of zs){const d=dist(z,s);if(d<nd){nd=d;nz=z}}
-    if(nz){const dx=s.x-nz.x,dy=s.y-nz.y,d=Math.hypot(dx,dy)||1;s.x+=dx/d*62*dt;s.y+=dy/d*62*dt;s.mv=true;s.scared=true}
-    else{s.scared=false;if((s.wt-=dt)<=0){s.wt=rnd(1,3);const a=rnd(0,6.3),v=rnd(0,18);s.wx=Math.cos(a)*v;s.wy=Math.sin(a)*v}
-      s.x+=s.wx*dt;s.y+=s.wy*dt;s.mv=Math.hypot(s.wx,s.wy)>6}
+    if(dist(s,tank)<34){ss.splice(i,1);s.fear=0;s.scared=false;trail.push(s);pop(s.x,s.y,'합류!','#ffd27a');snd(660,.14,'triangle',.05,990);continue}
+    // flee from all nearby zombies (weighted), with hysteresis + smoothed velocity so they don't flicker/jitter
+    let fx=0,fy=0,th=0;const R=s.fear>0?185:150;
+    for(const z of zs){const dx=s.x-z.x,dy=s.y-z.y,d=Math.hypot(dx,dy);if(d<R&&d>0){const w=1.15-d/185;fx+=dx/d*w;fy+=dy/d*w;th++;}}
+    if(th){s.fear=.8;const m=Math.hypot(fx,fy)||1;s.tx=fx/m*62;s.ty=fy/m*62;}
+    else if((s.fear=(s.fear||0)-dt)<=0){if((s.wt-=dt)<=0){s.wt=rnd(1,3);const a=rnd(0,6.3),v=rnd(0,18);s.wx=Math.cos(a)*v;s.wy=Math.sin(a)*v}s.tx=s.wx;s.ty=s.wy;}
+    const kv=Math.min(1,dt*6);s.vx=(s.vx||0)+((s.tx||0)-(s.vx||0))*kv;s.vy=(s.vy||0)+((s.ty||0)-(s.vy||0))*kv;
+    s.x+=s.vx*dt;s.y+=s.vy*dt;s.scared=s.fear>0;s.mv=Math.hypot(s.vx,s.vy)>8;
+    s.arm=(s.arm||0)+(((s.scared||s.att>0)?1:0)-(s.arm||0))*Math.min(1,dt*5);
     s.x=clamp(s.x,-870,870);s.y=clamp(s.y,-870,870);pushOut(s,8,ZONE);hitObs(s,8);}
-  for(let i=trail.length-1;i>=0;i--){const s=trail[i];s.att-=dt;s.alert=(s.alert||0)-dt;if(s.hp<=0){killS(s);trail.splice(i,1)}}
+  for(let i=trail.length-1;i>=0;i--){const s=trail[i];s.att-=dt;s.alert=(s.alert||0)-dt;s.arm=(s.arm||0)+((s.att>0?1:0)-(s.arm||0))*Math.min(1,dt*5);if(s.hp<=0){killS(s);trail.splice(i,1)}}
 
   // shelter
   if(Math.max(Math.abs(tank.x),Math.abs(tank.y))<ZONE){
@@ -479,8 +508,7 @@ function person(o,kind){
   ctx.fillStyle=z?(o.hit>0?'#ffffff':o.slow>0?'#7fb4d6':'#4d4a5e'):o.col;rr(-6.5,-25+bob,13,15,4);
   const skin=z?(o.slow>0?'#cdeeff':'#8fb35a'):'#f1c9a5';ctx.strokeStyle=skin;ctx.lineWidth=2.8;
   if(z){const ax=o.fx*12,ay=o.fy*6;ln(-5,-21+bob,-5+ax,-19+ay+bob);ln(5,-21+bob,5+ax,-19+ay+bob);}
-  else if(o.scared||o.att>0){const w=Math.sin(time*18+o.ph)*3;ln(-6,-22+bob,-10+w,-33+bob);ln(6,-22+bob,10-w,-33+bob);}
-  else{ln(-6,-22+bob,-7,-13+bob);ln(6,-22+bob,7,-13+bob);}
+  else{const u=o.arm||0,w=Math.sin(time*9+o.ph)*2.2*u,ex=-7+(-3+w)*u,ey=-13-20*u;ln(-6,-22+bob,ex,ey+bob);ln(6,-22+bob,-ex,ey+bob);}
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-30+bob,5.6,0,7);ctx.fill();
   if(z){ctx.fillStyle='#e0302a';ctx.fillRect(-3,-31+bob,2,2);ctx.fillRect(1,-31+bob,2,2);}
   else{ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.arc(0,-32+bob,5.8,Math.PI,0);ctx.fill();}
@@ -488,7 +516,7 @@ function person(o,kind){
   const top=p[1]-40*sc;
   if(!z&&o.hp<100){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(p[0]-11,top-4,22,4);ctx.fillStyle=o.hp>50?'#6fcf6a':'#e5484d';ctx.fillRect(p[0]-11,top-4,22*Math.max(0,o.hp)/100,4);}
   if(z&&o.big&&o.hp<9){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(p[0]-14,top-4,28,4);ctx.fillStyle='#8fb35a';ctx.fillRect(p[0]-14,top-4,28*o.hp/9,4);}
-  if((kind==='s'&&o.scared)||o.alert>0){const y=top-14+Math.sin(time*10+o.ph)*2;ctx.fillStyle=o.alert>0?'#e5484d':'#ffd27a';ctx.beginPath();ctx.arc(p[0],y,8,0,7);ctx.fill();ctx.fillStyle='#1b1206';ctx.font='900 12px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText('!',p[0],y+4.5);}
+  if((kind==='s'&&o.scared)||o.alert>0){const y=top-14+Math.sin(time*5+o.ph)*1.5;ctx.fillStyle=o.alert>0?'#e5484d':'#ffd27a';ctx.beginPath();ctx.arc(p[0],y,8,0,7);ctx.fill();ctx.fillStyle='#1b1206';ctx.font='900 12px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText('!',p[0],y+4.5);}
 }
 
 function draw(){
