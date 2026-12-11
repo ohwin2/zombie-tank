@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>좀비탱크</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Russo+One&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 한밤 비상 방송처럼 짧고 굵게
    IDEA: 작전 태블릿 위에 펼쳐진 폐허 도시 디오라마
@@ -67,7 +67,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .box p{margin:6px 0;color:rgba(243,239,228,.85)}
 .box ul{text-align:left;margin:14px 0;padding-left:20px;font-size:15px}
 .box li{margin:3px 0}
-.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 button{font:700 17px "Noto Sans KR",sans-serif;min-height:48px;padding:0 24px;border-radius:10px;border:0;background:var(--o);color:#1b1206;cursor:pointer}
 button.sub{background:rgba(255,255,255,.12);color:var(--ink)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -77,6 +76,96 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,138,61,.75)}
 @media(max-width:600px){#radar{width:120px;height:63px}.stage{font-size:18px}#hint{display:none}}
 @media(hover:none){#hint{display:none}}
+
+/* ===== v1.0 commercial UI ===== */
+:root{--o2:#ffb067;--red:#e5484d;--gold:#ffd27a;--panel:linear-gradient(180deg,rgba(40,45,35,.95),rgba(20,23,17,.97));--cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.num{font-family:"Russo One","Black Han Sans",sans-serif;font-weight:400;letter-spacing:.02em}
+#ov{background:radial-gradient(ellipse at 50% 45%,rgba(10,12,8,.45),rgba(5,6,4,.86));animation:ovIn .25s ease-out}
+#ov.title{background:radial-gradient(ellipse 55% 48% at 50% 50%,rgba(5,6,4,.78),rgba(5,6,4,.35) 70%,rgba(5,6,4,.6))}
+#ov.howto{background:rgba(5,6,4,.72)}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.panel{position:relative;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--panel);clip-path:var(--cut);padding:30px clamp(18px,4vw,34px) 24px;text-align:center;animation:pIn .32s cubic-bezier(.2,1.3,.4,1)}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(-45deg,var(--o) 0 10px,#1b1e17 10px 20px);opacity:.9}
+.panel.bare{background:none;clip-path:none;width:min(560px,100%);overflow:visible}.panel.bare::before{display:none}
+@keyframes pIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.btns{display:grid;gap:10px;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.btn{position:relative;font:900 17px/1.1 "Noto Sans KR",sans-serif;min-height:52px;padding:0 22px;border:0;border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:linear-gradient(180deg,#ffa762,#ff7a2a);color:#1d1005;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,filter .15s;-webkit-tap-highlight-color:transparent}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(2px) scale(.98)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.btn.sub{background:linear-gradient(180deg,#3d4436,#2a3025);color:var(--ink)}
+.btn:last-child:nth-child(even){grid-column:1/-1}
+.btn.big{grid-column:1/-1;min-height:62px;font-size:21px;letter-spacing:.04em}
+.btn.pri.big{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.btn svg{width:20px;height:20px;flex:none}
+/* title */
+.title{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:2vh}
+.emblem{width:clamp(110px,22vw,150px);height:auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6));animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.logo{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(64px,15vw,112px);line-height:.95;margin:0;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff1d6 8%,#ffb067 45%,#ff7a2a 62%,#b84413);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #4a1a06) drop-shadow(0 14px 24px rgba(0,0,0,.65))}
+.subt{display:flex;align-items:center;gap:12px;font-size:clamp(14px,3vw,18px);color:#e8e2d2;letter-spacing:.42em;margin:6px 0 2px}
+.subt i{width:clamp(30px,10vw,70px);height:8px;background:repeating-linear-gradient(-45deg,var(--o) 0 6px,transparent 6px 12px)}
+.tag{color:rgba(243,239,228,.82);margin:6px 0 0;font-size:15px;text-shadow:0 2px 6px #000}
+.bestb{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;background:rgba(16,19,13,.7);clip-path:var(--cut);font-size:13px;color:rgba(243,239,228,.75)}
+.bestb b{color:var(--gold);font-size:18px}
+.ver{margin-top:12px;font-size:11px;color:rgba(243,239,228,.4);letter-spacing:.1em}
+.panel.bare .btns{width:min(380px,100%);margin:22px auto 0}
+/* briefing cards */
+.howto .panel .btns,#ov.howto .btns{position:sticky;bottom:-24px;margin:14px -34px -24px;padding:12px 34px 16px;background:linear-gradient(180deg,rgba(20,23,17,0),rgba(20,23,17,.98) 30%)}
+.ttl{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:30px;margin:4px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;text-align:left}
+.card{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);padding:10px 12px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.card .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;background:rgba(255,138,61,.14);color:var(--o)}
+.card .ic svg{width:20px;height:20px}
+.card b{font-size:15px}.card p{margin:2px 0 0;font-size:13px;line-height:1.45;color:rgba(243,239,228,.75)}
+/* result ribbons */
+.rib{display:flex;justify-content:center;margin:2px 0 6px}
+.rib span{font-family:"Black Han Sans",sans-serif;font-size:clamp(30px,7vw,40px);line-height:1;padding:10px 26px;background:linear-gradient(180deg,#ffb067,#ff7a2a);color:#1d1005;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
+.rib.gold span{background:linear-gradient(180deg,#ffe9a8,#f2b134);font-family:"Russo One",sans-serif;letter-spacing:.04em}
+.rib.red span{background:linear-gradient(180deg,#ff7a7a,#c9303a);color:#fff}
+.rib.dim span{background:linear-gradient(180deg,#4a5342,#323a2c);color:var(--ink)}
+.mut,.why{color:rgba(243,239,228,.78);margin:8px 0 0}
+.stars{display:flex;justify-content:center;gap:6px;margin:12px 0 6px}
+.star{width:54px;height:54px;color:#3a4134;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+.star:nth-child(2){width:66px;height:66px;margin-top:-10px}
+.star.on{color:var(--gold);animation:starIn .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.rows{margin:10px 0 0;text-align:left}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px}
+.row small{color:rgba(243,239,228,.55);margin-left:6px;font-size:12px}
+.row b{font-size:17px;white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 14px;background:rgba(255,210,122,.08);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.total span{font-weight:700}.total b{font-size:28px;color:var(--gold)}
+.cum{margin-top:8px;font-size:14px;color:rgba(243,239,228,.7)}.cum b{color:var(--ink);font-size:16px}
+.nb{display:inline-block;margin-left:8px;padding:2px 8px;font:400 12px "Russo One",sans-serif;background:var(--gold);color:#1d1005;animation:nbPop .6s ease-out both .5s}
+@keyframes nbPop{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:scale(1)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tile{background:rgba(255,255,255,.05);padding:10px 4px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tile b{display:block;font-size:24px}.tile span{font-size:12px;color:rgba(243,239,228,.6)}
+/* stage banner */
+#banner{position:absolute;left:0;right:0;top:15%;display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0}
+#banner.on{animation:bn 2.6s ease-in-out forwards}
+#banner .bs{font:400 clamp(40px,9vw,72px)/1 "Russo One",sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 4px 0 #7a3410,0 10px 30px rgba(0,0,0,.7)}
+#banner .bt2{margin-top:8px;padding:6px 18px;background:rgba(16,19,13,.78);clip-path:var(--cut);font-weight:900;font-size:clamp(15px,3.4vw,19px);color:var(--gold)}
+@keyframes bn{0%{opacity:0;transform:scale(1.4)}12%{opacity:1;transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px)}}
+/* HUD restyle */
+.seg,.skb,.wep,.bf{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-radius:0;background:linear-gradient(180deg,rgba(40,45,35,.78),rgba(18,21,16,.78))}
+.seg b,.st{font-family:"Russo One","Black Han Sans",sans-serif}
+.st{font-size:15px;letter-spacing:.04em}
+#top{right:236px}
+#pauseBtn{position:absolute;top:12px;right:184px;width:42px;height:42px;padding:0;min-height:0;border:0;cursor:pointer;display:grid;place-items:center;color:var(--ink);
+  background:linear-gradient(180deg,rgba(40,45,35,.85),rgba(18,21,16,.85));clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);-webkit-tap-highlight-color:transparent}
+#pauseBtn svg{width:18px;height:18px}#pauseBtn:active{transform:scale(.94)}
+#pauseBtn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#wrap.menu #top,#wrap.menu #bot,#wrap.menu #radar,#wrap.menu #boostBtn,#wrap.menu #hint,#wrap.menu #pauseBtn,#wrap.menu #banner{visibility:hidden}
+@media(max-width:600px){#top{right:186px}#pauseBtn{right:136px;width:44px;height:44px}.star{width:44px;height:44px}.star:nth-child(2){width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.btn.pri.big,.emblem,#ov,.panel,.star.on,.nb{animation:none}#banner.on{animation:bnFade 2.6s linear forwards}}
+@keyframes bnFade{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media(orientation:landscape) and (max-height:440px){.emblem{width:70px}.logo{font-size:44px}.subt{margin:2px 0}.tag{display:none}.panel.bare .btns{margin-top:10px}.btn.big{min-height:48px;font-size:18px}.bestb{margin-top:8px}.ver{display:none}.title{padding-top:0}
+  .panel{padding:18px 18px 14px}.stars{margin:4px 0}.star{width:38px;height:38px}.star:nth-child(2){width:46px;height:46px;margin-top:-6px}.row{padding:4px 2px}#banner .bs{font-size:36px}}
 </style>
 </head>
 <body>
@@ -94,17 +183,25 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="buffs" id="hBuff"></div>
   </div>
   <canvas id="radar" width="160" height="84"></canvas>
-  <div id="hint">WASD·방향키 이동 · Shift 부스터 · 조준과 사격은 자동 · P 일시정지</div>
+  <button id="pauseBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <div id="banner"><div class="bs" id="bnS">STAGE 1</div><div class="bt2" id="bnT"></div></div>
+  <div id="hint">WASD·방향키 이동 · Shift 부스터 · 사격은 자동 · P/Esc 일시정지</div>
   <div id="joy"><div id="knob"></div></div>
   <button id="boostBtn" type="button" aria-label="부스터"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2 5 13.2h5.6L9.4 22 19 10.2h-5.7z"/></svg><span class="bt">부스터</span></span></button>
-  <div id="ov"><div class="box" id="box"></div></div>
+  <div id="ov" role="dialog" aria-modal="true" aria-label="게임 메뉴"><div class="box" id="box"></div></div>
 </div>
 <script>
+/* 좀비탱크 v1.0.2
+   v1.0.2 — 재QA 반영: 재개 후 키 자동반복 차단, 리사이즈 시 배너 재배치, 소리 버튼 aria-pressed, UI 클릭음 잘림, 버전 표기
+   v1.0.1 — UI QA 반영: 모달 포커스 가두기, 일시정지 중 입력 차단, 판 전환 시 효과음 정리, 배너 위치·메뉴 잔존, 가로 모드·모션 감소·접근성
+   v1.0 — 상용화 UI: 타이틀·브리핑·일시정지·결과 화면 재디자인, 별점, 스테이지 배너, 일시정지 버튼, 사운드 설정
+   v0.9 — ChatGPT QA 반영(버그 20건), 고정 60Hz 루프 */
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d'),rd=$('radar'),rc=rd.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
+var uiReady=false;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);if(uiReady&&st==='play'){lastH='';hud();layoutBanner();}}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 
 const KX=.72,KY=.36,HALF=900,B=80,ZONE=B+75,HB=130;
@@ -140,9 +237,12 @@ const decor=[];for(let i=0;i<160;i++){const x=rnd(-HALF,HALF),y=rnd(-HALF,HALF);
 function cfg(){return{goal:8+stage*4,lostMax:5+stage*2,rate:.8+stage*.35,maxZ:Math.min(120,18+stage*10),zs:Math.min(130,48+stage*6),big:Math.min(.35,.05+.06*(stage-1)),free:5+stage}}
 
 /* ---------- audio ---------- */
-let ac=null,sfxGen=0;
+let ac=null,sfxGen=0,mg=null,muted=false;try{muted=localStorage.getItem('zombieTankMute')==='1'}catch(e){}
+let sgn=null;
+function outNode(){if(!mg){mg=ac.createGain();mg.connect(ac.destination);}mg.gain.value=muted?0:1;if(!sgn){sgn=ac.createGain();sgn.connect(mg);}return sgn;}
+function cutStageAudio(){if(sgn){try{sgn.disconnect()}catch(e){}sgn=null;}}
 const later=(fn,ms)=>{const g=sfxGen;setTimeout(()=>{if(g===sfxGen&&st==='play')fn()},ms)};
-function snd(f,d,type,v,slide){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch(e){}}
+function snd(f,d,type,v,slide){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(outNode());o.start();o.stop(ac.currentTime+d+.02)}catch(e){}}
 
 /* ---------- world ---------- */
 function makeZ(x,y,big){return{x,y,big,hp:big?9:3,r:big?20:13,sp:(big?.62:1)*cfg().zs*rnd(.85,1.15),ph:rnd(0,9),tgt:null,rt:0,fx:0,fy:1,hit:0,mv:true}}
@@ -184,7 +284,7 @@ function spawnSurv(){let x,y,n=0;do{x=rnd(-850,850);y=rnd(-850,850);n++}while(n<
 function init(){const c=cfg();goal=c.goal;lostMax=c.lostMax;
   tank={x:150,y:150,vx:0,vy:0,ang:-2.36,tur:-2.36,hp:100,cd:0,flash:0,hit:0,boost:100,blk:false,bdl:0,bOn:false,bf:{haste:0,frenzy:0}};
   zs=[];ss=[];trail=[];hist=[{x:150,y:150}];bul=[];parts=[];pops=[];rescued=0;lost=0;kills=0;zT=1.5;sT=0;items=[];
-  stains=[];shake=0;bFade=1;sfxGen++;resetInput();
+  stains=[];shake=0;bFade=1;sfxGen++;cutStageAudio();resetInput();
   sc={res:0,bonus:0,kill:0,best:0};wepStart={...wep};skillStart={...skill};fx=[];fires=[];skill.cd=0;scoreStart=total;
   genMap();
   for(let i=0;i<c.free;i++)spawnSurv();for(let i=0;i<Math.min(30,4+stage*2);i++)spawnZ();
@@ -196,26 +296,26 @@ function pop(x,y,txt,col){pops.push({x,y,txt,col,t:0});}
 let noiseBuf=null;
 function noise(t0,d,v,f0,f1,q){const b=noiseBuf||(noiseBuf=(()=>{const n=ac.sampleRate,bf=ac.createBuffer(1,n,n),c=bf.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;return bf})());
   const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f0,t0);fl.frequency.exponentialRampToValueAtTime(f1,t0+d);
-  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);src.connect(fl).connect(g).connect(ac.destination);src.start(t0);src.stop(t0+d+.05);}
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);src.connect(fl).connect(g).connect(outNode());src.start(t0);src.stop(t0+d+.05);}
 function deathSfx(s){if(!ac)return;try{
   const dd=Math.hypot(s.x-tank.x,s.y-tank.y),vol=clamp(1.15-dd/700,.25,1),t0=ac.currentTime,pitch=rnd(.85,1.2);
   // scream: two detuned voices through a vocal-ish formant, falling pitch with vibrato
   const fm=ac.createBiquadFilter();fm.type='bandpass';fm.frequency.value=1100*pitch;fm.Q.value=2.2;
   const sg=ac.createGain();sg.gain.setValueAtTime(.0001,t0);sg.gain.exponentialRampToValueAtTime(.09*vol,t0+.04);sg.gain.setValueAtTime(.09*vol,t0+.3);sg.gain.exponentialRampToValueAtTime(.0001,t0+.75);
-  fm.connect(sg).connect(ac.destination);
+  fm.connect(sg).connect(outNode());
   const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=7.5;lg.gain.value=28*pitch;lfo.connect(lg);lfo.start(t0);lfo.stop(t0+.8);
   for(const det of [0,9]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(820*pitch+det,t0);o.frequency.linearRampToValueAtTime(980*pitch+det,t0+.12);
     o.frequency.exponentialRampToValueAtTime(260*pitch,t0+.75);lg.connect(o.frequency);o.connect(fm);o.start(t0);o.stop(t0+.8);}
   noise(t0,.55,.035*vol,2600,900,1.2);                 // breathy edge of the scream
   noise(t0+.42,.22,.16*vol,700,180,.9);                // wet splat
   const th=ac.createOscillator(),tg=ac.createGain();th.type='sine';th.frequency.setValueAtTime(120,t0+.42);th.frequency.exponentialRampToValueAtTime(45,t0+.62);
-  tg.gain.setValueAtTime(.0001,t0+.42);tg.gain.exponentialRampToValueAtTime(.18*vol,t0+.44);tg.gain.exponentialRampToValueAtTime(.0001,t0+.65);th.connect(tg).connect(ac.destination);th.start(t0+.42);th.stop(t0+.7);
+  tg.gain.setValueAtTime(.0001,t0+.42);tg.gain.exponentialRampToValueAtTime(.18*vol,t0+.44);tg.gain.exponentialRampToValueAtTime(.0001,t0+.65);th.connect(tg).connect(outNode());th.start(t0+.42);th.stop(t0+.7);
   // zombie groan as the body rises
   const t1=t0+.85,gf=ac.createBiquadFilter(),gg=ac.createGain(),tr=ac.createOscillator(),tgn=ac.createGain();gf.type='lowpass';gf.frequency.value=520;gf.Q.value=6;
   gg.gain.setValueAtTime(.0001,t1);gg.gain.exponentialRampToValueAtTime(.08*vol,t1+.18);gg.gain.exponentialRampToValueAtTime(.0001,t1+1.1);
   tr.frequency.value=11;tgn.gain.value=.035*vol;tr.connect(tgn).connect(gg.gain);tr.start(t1);tr.stop(t1+1.15);
   for(const f of [92,96.5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*pitch,t1);o.frequency.linearRampToValueAtTime(f*.78*pitch,t1+1.1);o.connect(gf);o.start(t1);o.stop(t1+1.15);}
-  gf.connect(gg).connect(ac.destination);
+  gf.connect(gg).connect(outNode());
 }catch(e){}}
 function killS(s){s.dead=true;lost++;burst(s.x,s.y,'#b3262a',14);pop(s.x,s.y,'희생...','#ff6b6b');zs.push(makeZ(s.x,s.y,false));deathSfx(s);}
 
@@ -531,7 +631,7 @@ function person(o,kind){
 
 function draw(){
   scr();
-  const t=iso(tank.x,tank.y);camX+=(t[0]-camX)*.12;camY+=(t[1]-camY)*.12;
+  const ca=(RM.matches?0.8:time*.07),t=st==='menu'?iso(Math.cos(ca)*380,Math.sin(ca)*380):iso(tank.x,tank.y);camX+=(t[0]-camX)*.12;camY+=(t[1]-camY)*.12;
   ox=W/2-camX+(Math.random()-.5)*shake;oy=H/2-camY+20+(Math.random()-.5)*shake;
   ctx.fillStyle='#171a14';ctx.fillRect(0,0,W,H);
   drawGround();drawObsShadows();drawFires();
@@ -562,7 +662,7 @@ function draw(){
     const r=Math.min((W/2-m)/Math.abs(Math.cos(a)||1e-3),(H/2-m)/Math.abs(Math.sin(a)||1e-3));const x=W/2+Math.cos(a)*r,y=H/2+Math.sin(a)*r;
     ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-10,-11);ctx.lineTo(-4,0);ctx.lineTo(-10,11);ctx.fill();ctx.restore();
     ctx.font='700 13px "Noto Sans KR",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText('대피소',x-Math.cos(a)*30,y-Math.sin(a)*22+4);ctx.fillStyle='#ffd27a';ctx.fillText('대피소',x-Math.cos(a)*30,y-Math.sin(a)*22+4);}}
-  drawTankHud();drawAlerts();
+  if(st!=='menu'){drawTankHud();drawAlerts();}
   drawRadar();hud();
 }
 
@@ -590,11 +690,11 @@ let lastH='';
 let lastRes=0;
 function hud(){
   const tot=skill.id&&SCD[skill.id]?SCD[skill.id](skill.lv):0,pct=skill.id?(tot?Math.round((1-Math.max(0,skill.cd)/tot)*100):100):0;
-  const k=[stage,rescued,goal,lost,lostMax,skill.id,skill.lv,pct,total,tank.blk,tank.bOn,Math.round(tank.boost),Math.ceil(tank.bf.haste*4),Math.ceil(tank.bf.frenzy*4),wep.spread,wep.rapid,wep.power,wep.pierce].join();if(k===lastH)return;lastH=k;
+  const k=[stage,rescued,goal,lost,lostMax,skill.id,skill.lv,pct,total,tank.blk,tank.bOn,Math.round(tank.boost),W>480,Math.ceil(tank.bf.haste*4),Math.ceil(tank.bf.frenzy*4),wep.spread,wep.rapid,wep.power,wep.pierce].join();if(k===lastH)return;lastH=k;
   $('hBuff').innerHTML=Object.keys(BUFF).filter(b=>tank.bf[b]>0).map(b=>`<span class="bf" style="--c:${BUFF[b].c};--w:${Math.min(100,tank.bf[b]/BUFF[b].dur*100)}%">${BUFF[b].n} ${Math.ceil(tank.bf[b])}s<i></i></span>`).join('');
   $('hStage').textContent='스테이지 '+stage;$('hRes').textContent=rescued;$('hGoal').textContent=goal;$('bRes').style.width=Math.min(100,rescued/goal*100)+'%';
   if(rescued!==lastRes){const g=$('hRes').closest('.seg');g.classList.remove('flash');void g.offsetWidth;if(rescued>lastRes)g.classList.add('flash');lastRes=rescued;}
-  $('hPips').innerHTML=lostMax<=15?Array.from({length:lostMax},(_,i)=>`<i class="${i<lost?'on':''}"></i>`).join(''):`<b style="font-size:16px;color:${lost?'#e5484d':'inherit'}">${lost}<small>/${lostMax}</small></b>`;
+  $('hPips').innerHTML=(lostMax<=15&&W>480)?Array.from({length:lostMax},(_,i)=>`<i class="${i<lost?'on':''}"></i>`).join(''):`<b style="font-size:16px;color:${lost?'#e5484d':'inherit'}">${lost}<small>/${lostMax}</small></b>`;
   $('hScore').textContent=total.toLocaleString();
   bb.classList.toggle('lock',tank.blk);bb.classList.toggle('on',tank.bOn);bb.style.setProperty('--p',Math.round(tank.boost));
   const box=$('skBox');
@@ -614,35 +714,92 @@ function drawTankHud(){
   if(hp<.3){const a=(.25+Math.sin(time*6)*.15)*(1-hp/.3);const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(229,72,77,0)');g.addColorStop(1,`rgba(229,72,77,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
 }
 
-/* ---------- screens ---------- */
-const ov=$('ov'),box=$('box');
-function show(html,btns){box.innerHTML=html+'<div class="btns">'+btns.map((b,i)=>`<button id="ob${i}" class="${b[2]||''}">${b[0]}</button>`).join('')+'</div>';
-  btns.forEach((b,i)=>$('ob'+i).onclick=()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}b[1]()});ov.classList.remove('hide');setTimeout(()=>$('ob0').focus(),0);}
-let hintT=0;function play(){ov.classList.add('hide');st='play';clearTimeout(hintT);$('hint').classList.remove('gone');hintT=setTimeout(()=>$('hint').classList.add('gone'),8000);}
-function menu(){st='menu';show(`<h1>좀비탱크</h1><p>좀비로 뒤덮인 도시. 생존자에게 닿으면 탱크 뒤로 줄을 서서 따라옵니다. 행렬을 이끌고 중앙 대피소로 돌아오세요.</p>
-<ul><li><b>이동</b> WASD·방향키 (모바일: 화면 왼쪽 드래그)</li><li><b>부스터</b> Shift (모바일: 오른쪽 아래 버튼) — 게이지가 남아 있는 동안 고속 이동, 쉬면 다시 충전</li><li><b>사격</b> 자동 — 사거리 안의 좀비를 알아서 조준·발사, 사람을 공격 중인 좀비부터</li><li><b>구조</b> 주황 점선 구역에 들어가면 행렬 전원 구조 · 1명당 100점, 한 번에 많이 데려올수록 보너스</li><li><b>스킬</b> 대형 좀비가 가끔 떨어뜨리는 스킬 보석 — 하나만 보유, 같은 스킬은 최대 Lv5까지 강화, 다른 스킬을 먹으면 교체되고 Lv1부터</li><li><b>아이템</b> 좀비가 떨어뜨리는 상자로 확산·연사·화력·관통 강화 · 빛나는 구슬은 잠깐 동안 버프 (신속: 이동 속도↑, 광폭: 공격 속도↑)</li><li><b>지형</b> 스테이지마다 건물·차량·바리케이드가 새로 배치됩니다. 차·상자·바리케이드는 부스터로 들이받으면 부서져요</li><li><b>밟기</b> 달리는 탱크로 작은 좀비를 밟아 처치할 수 있어요 (대형 좀비는 밀려날 뿐)</li><li><b>주의</b> 좀비는 행렬도 공격합니다. 희생자가 한도에 닿으면 실패</li></ul>${best?`<p>최고 점수 <b>${best.toLocaleString()}</b></p>`:''}`,[['작전 시작',fresh]]);}
-function fresh(){stage=1;wep=newWep();skill=newSkill();total=0;init();play();}
+/* ---------- screens (v1.0) ---------- */
+const ov=$('ov'),box=$('box'),wrapEl=$('wrap');
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),VERSION='1.0.2';
+const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICON={
+  move:SV('<path fill="currentColor" d="M12 2l4 4h-3v4h4V7l4 5-4 5v-3h-4v4h3l-4 4-4-4h3v-4H7v3l-4-5 4-5v3h4V6H8z"/>'),
+  bolt:SV('<path fill="currentColor" d="M13.5 2 5 13.2h5.6L9.4 22 19 10.2h-5.7z"/>'),
+  aim:SV('<g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/>'),
+  home:SV('<path fill="currentColor" d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/>'),
+  gem:SV('<path fill="currentColor" d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>'),
+  box:SV('<path fill="currentColor" d="M3 7l9-4 9 4v10l-9 4-9-4zm9 2 6.5-2.8L12 3.5 5.5 6.2z"/>'),
+  boom:SV('<path fill="currentColor" d="M12 1l2.2 5.3L20 4l-2.3 5.6L23 12l-5.3 2.2L20 20l-5.6-2.3L12 23l-2.2-5.3L4 20l2.3-5.6L1 12l5.3-2.2L4 4l5.6 2.3z"/>'),
+  warn:SV('<path fill="currentColor" d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/>'),
+  help:SV('<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M9.2 9a3 3 0 1 1 4 2.8c-.8.4-1.2 1-1.2 2.2"/></g><circle cx="12" cy="17.5" r="1.4" fill="currentColor"/>'),
+  sound:SV('<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>'),
+  mute:SV('<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2.2" d="M16 9l6 6M22 9l-6 6"/>'),
+  play:SV('<path fill="currentColor" d="M7 4v16l13-8z"/>'),
+  retry:SV('<path fill="none" stroke="currentColor" stroke-width="2.4" d="M4 12a8 8 0 1 0 2.4-5.7"/><path fill="currentColor" d="M3 3v7h7z"/>'),
+  menu:SV('<path fill="currentColor" d="M3 5h18v3H3zm0 6h18v3H3zm0 6h18v3H3z"/>'),
+  star:'<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>'};
+const EMBLEM=`<svg class="emblem" viewBox="0 0 160 110" aria-hidden="true">
+  <ellipse cx="80" cy="100" rx="64" ry="8" fill="rgba(0,0,0,.45)"/>
+  <rect x="14" y="62" width="132" height="30" rx="15" fill="#23261e"/>${[30,52,74,96,118].map(x=>`<circle cx="${x+6}" cy="77" r="9" fill="#3a3e32" stroke="#16180f" stroke-width="3"/>`).join('')}
+  <path d="M20 64 32 44h96l12 20z" fill="#7d8c43"/><path d="M32 44h96l4 7H28z" fill="#93a352"/><rect x="104" y="47" width="22" height="5" fill="#ff8a3d"/>
+  <path d="M54 44l6-16h40l6 16z" fill="#66733a"/><path d="M60 28h40l3 8H57z" fill="#93a352"/>
+  <rect x="94" y="27" width="58" height="8" rx="2" fill="#4b5627"/><rect x="146" y="25" width="10" height="12" rx="2" fill="#2f3427"/>
+  <circle cx="72" cy="34" r="3" fill="#ffd27a"/></svg>`;
+const HOW=[['move','이동','WASD·방향키 / 모바일은 화면 왼쪽을 끌어서 이동'],['bolt','부스터','Shift / 부스터 버튼. 게이지만큼 질주, 차·상자·바리케이드 파괴'],
+  ['aim','자동 사격','사거리 안의 좀비를 알아서 조준. 사람을 공격하는 좀비 우선'],['home','구조','생존자에게 닿으면 행렬 합류. 주황 구역에 들어가면 전원 구조, 많이 모을수록 보너스'],
+  ['gem','스킬','대형 좀비가 떨어뜨리는 보석. 하나만 보유, 같은 스킬은 Lv5까지'],['box','아이템','무기 강화 상자와 버프 구슬(신속·광폭)'],
+  ['boom','밟기','달리는 탱크로 작은 좀비를 깔아뭉갤 수 있어요'],['warn','주의','좀비는 행렬도 노려요. 희생자가 한도에 닿으면 작전 실패']];
+function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}
+function toggleMute(){muted=!muted;try{localStorage.setItem('zombieTankMute',muted?'1':'0')}catch(e){}if(mg)mg.gain.value=muted?0:1;}
+const B_=(label,fn,cls='')=>({label,fn,cls});
+const soundLbl=()=>(muted?ICON.mute:ICON.sound)+(muted?'소리 꺼짐':'소리 켜짐');
+const soundBtn=()=>B_(soundLbl(),el=>{toggleMute();el.innerHTML=soundLbl();el.setAttribute('aria-pressed',String(!muted));},'sub snd');
+function setGameControls(on){$('pauseBtn').disabled=!on;bb.disabled=!on;$('pauseBtn').tabIndex=on?0:-1;bb.tabIndex=on?0:-1;}
+// keep keyboard focus inside the open dialog
+ov.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...box.querySelectorAll('button')];if(!f.length)return;const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}});
+function show(html,btns,mode){
+  ov.className=mode||'';box.className='panel'+(mode==='title'?' bare':'');
+  box.innerHTML=html+(btns.length?'<div class="btns">'+btns.map((b,i)=>`<button type="button" id="ob${i}" class="btn ${b.cls}">${b.label}</button>`).join('')+'</div>':'')+(mode==='title'?`<div class="bestb">최고 점수 <b class="num">${best.toLocaleString()}</b></div><div class="ver">v${VERSION}</div>`:'');
+  btns.forEach((b,i)=>{const el=$('ob'+i);el.onclick=()=>{ensureAudio();b.fn(el);snd(700,.05,'square',.02)};if(b.cls.includes('snd'))el.setAttribute('aria-pressed',String(!muted));});
+  setGameControls(false);
+  wrapEl.classList.toggle('menu',mode==='title'||mode==='howto');
+  ov.classList.remove('hide');box.scrollTop=0;requestAnimationFrame(()=>{const f=$('ob0');if(f)f.focus({preventScroll:true})});
+  box.querySelectorAll('.cu').forEach(el=>{const v=+el.dataset.v,t0=performance.now();if(RM.matches){el.textContent=v.toLocaleString();return;}const tick=n=>{const k=Math.min(1,(n-t0)/800),e=1-Math.pow(1-k,3);el.textContent=Math.round(v*e).toLocaleString();if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);});
+}
+let hintT=0;
+function layoutBanner(){const tb=Math.max($('top').getBoundingClientRect().bottom,$('radar').getBoundingClientRect().bottom,$('pauseBtn').getBoundingClientRect().bottom);$('banner').style.top=Math.max(tb+14,H*.12)+'px';}
+function play(intro){ov.classList.add('hide');wrapEl.classList.remove('menu');st='play';resetInput();setGameControls(true);
+  if(intro){const bn=$('banner');$('bnS').textContent='STAGE '+stage;$('bnT').textContent='생존자 '+goal+'명을 구조하라';bn.classList.remove('on');lastH='';hud();layoutBanner();void bn.offsetWidth;bn.classList.add('on');
+    clearTimeout(hintT);$('hint').classList.remove('gone');hintT=setTimeout(()=>$('hint').classList.add('gone'),8000);}}
+function menu(){st='menu';$('banner').classList.remove('on');clearTimeout(hintT);show(`<div class="title">${EMBLEM}<h1 class="logo">좀비탱크</h1><div class="subt"><i></i><span class="num">ZOMBIE TANK</span><i></i></div><p class="tag">좀비 떼를 뚫고, 생존자를 구출하라</p></div>`,
+  [B_(ICON.play+'작전 시작',fresh,'pri big'),B_(ICON.help+'작전 브리핑',howto,'sub'),soundBtn()],'title');}
+function howto(){show(`<h2 class="ttl">작전 브리핑</h2><div class="cards">${HOW.map(h=>`<div class="card"><span class="ic">${ICON[h[0]]}</span><div><b>${h[1]}</b><p>${h[2]}</p></div></div>`).join('')}</div>`,[B_('돌아가기',menu,'sub big')],'howto');}
+function fresh(){stage=1;wep=newWep();skill=newSkill();total=0;init();play(true);}
+function retry(){saveBest();wep={...wepStart};skill={...skillStart};total=scoreStart;init();play(true);}
+function toMenu(){saveBest();stage=1;wep=newWep();skill=newSkill();total=0;init();menu();}
 function saveBest(){const nb=total>best;if(nb){best=total;try{localStorage.setItem('tankRescueBest',best)}catch(e){}}return nb;}
-function end(kind,why){st=kind;
-  const f=v=>v.toLocaleString();
-  if(kind==='clear'){snd(784,.4,'triangle',.06,1046);
+const row=(l,sub,v)=>`<div class="row"><span>${l}<small>${sub}</small></span><b class="num">${v.toLocaleString()}</b></div>`;
+function end(kind,why){st=kind;resetInput();
+  if(kind==='clear'){const g=sfxGen;[784,988,1175].forEach((f,i)=>setTimeout(()=>{if(g===sfxGen&&st==='clear')snd(f,.3,'triangle',.06)},i*120));
     const save=Math.max(0,lostMax-lost)*50,stg=sc.res+sc.bonus+sc.kill+save;total+=save;const nb=saveBest();
-    show(`<h2>스테이지 ${stage} 클리어</h2><p>대피소가 ${rescued}명을 받아들였습니다.</p>
-<table class="tbl"><tbody>
-<tr><td>구조 점수 <small>${rescued}명 × 100</small></td><td>${f(sc.res)}</td></tr>
-<tr><td>일괄 구조 보너스 <small>최대 ${sc.best}명 한 번에</small></td><td>${f(sc.bonus)}</td></tr>
-<tr><td>좀비 처치 <small>${kills}마리</small></td><td>${f(sc.kill)}</td></tr>
-<tr><td>희생 최소화 <small>희생 ${lost} / ${lostMax}</small></td><td>${f(save)}</td></tr>
-<tr class="tot"><td>스테이지 점수</td><td>${f(stg)}</td></tr>
-<tr><td>누적 점수</td><td>${f(total)}</td></tr>
-</tbody></table>${nb?'<p style="color:#ffd27a"><b>최고 점수 갱신!</b></p>':''}`,[['다음 스테이지',()=>{stage++;init();play()}]]);}
-  else{const nb=saveBest();
-    show(`<h2>작전 실패</h2><p>${why}</p><div class="stats"><div><b>${rescued}</b>구조</div><div><b>${kills}</b>처치</div><div><b>${f(total)}</b>누적 점수</div></div>${nb?'<p style="color:#ffd27a"><b>최고 점수 갱신!</b></p>':`<p>최고 점수 ${f(best)}</p>`}`,
-    [['다시 도전',()=>{wep={...wepStart};skill={...skillStart};total=scoreStart;init();play()}],['처음부터',fresh,'sub']]);}}
-function pause(){if(st==='play'){st='pause';show('<h2>일시정지</h2><p>잠시 숨 고르는 중.</p>',[['계속',play]]);}else if(st==='pause')play();}
+    const stars=lost===0?3:lost<=Math.floor(lostMax/3)?2:1;
+    show(`<div class="rib gold"><span>STAGE ${stage} CLEAR</span></div>
+<div class="stars" role="img" aria-label="별 3개 중 ${stars}개 획득">${[0,1,2].map(i=>ICON.star.replace('class="star"',`class="star${i<stars?' on':''}" style="--d:${.15+i*.18}s"`)).join('')}</div>
+<div class="rows">${row('구조',rescued+'명 × 100',sc.res)}${row('일괄 구조 보너스','최대 '+sc.best+'명 동시',sc.bonus)}${row('좀비 처치',kills+'마리',sc.kill)}${row('희생 최소화','희생 '+lost+' / '+lostMax,save)}</div>
+<div class="total"><span>스테이지 점수</span><b class="num cu" data-v="${stg}">0</b></div>
+<div class="cum">누적 점수 <b class="num">${total.toLocaleString()}</b>${nb?'<em class="nb">NEW BEST</em>':''}</div>`,
+    [B_(ICON.play+'다음 스테이지',()=>{stage++;init();play(true)},'pri big'),B_(ICON.menu+'메인 메뉴',toMenu,'sub')],'modal');}
+  else{const nb=saveBest();snd(220,.5,'sawtooth',.05,80);
+    show(`<div class="rib red"><span>작전 실패</span></div><p class="why">${why}</p>
+<div class="tiles"><div class="tile"><b class="num">${stage}</b><span>스테이지</span></div><div class="tile"><b class="num">${rescued}</b><span>구조</span></div><div class="tile"><b class="num">${kills}</b><span>처치</span></div></div>
+<div class="total"><span>누적 점수</span><b class="num cu" data-v="${total}">0</b></div>
+<div class="cum">${nb?'<em class="nb">NEW BEST</em>':'최고 점수 <b class="num">'+best.toLocaleString()+'</b>'}</div>`,
+    [B_(ICON.retry+'다시 도전',retry,'pri big'),B_('처음부터',fresh,'sub'),B_(ICON.menu+'메인 메뉴',toMenu,'sub')],'modal');}}
+function pause(){if(st==='play'){st='pause';resetInput();
+    show(`<div class="rib dim"><span>일시정지</span></div><p class="mut">스테이지 ${stage} · 구조 ${rescued} / ${goal} · 점수 ${total.toLocaleString()}</p>`,
+      [B_(ICON.play+'계속하기',()=>play(false),'pri big'),B_(ICON.retry+'스테이지 재시작',retry,'sub'),soundBtn(),B_(ICON.menu+'메인 메뉴',toMenu,'sub')],'modal');}
+  else if(st==='pause')play(false);}
+$('pauseBtn').addEventListener('click',()=>{if(st!=='play')return;ensureAudio();pause();});
 
 /* ---------- input ---------- */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='p'||k==='escape'){e.preventDefault();if(!e.repeat)pause();return}  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&st==='play')e.preventDefault();keys[k]=true;});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='p'||k==='escape'){e.preventDefault();if(!e.repeat)pause();return}  if(st!=='play'||e.repeat)return;if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 const bb=$('boostBtn');let boostTouch=false;
 const bSet=v=>e=>{e.preventDefault();boostTouch=v;};
@@ -668,9 +825,10 @@ let last=performance.now();
 // fixed 60Hz simulation, rendering decoupled; long gaps (tab switch) are capped at 0.1s
 const STEP=1/60;let acc=0;
 function loop(now){const el=Math.min(.1,Math.max(0,(now-last)/1000));last=now;time+=el;
-  if(st==='play'){acc+=el;let n=0;while(acc>=STEP&&n<8){update(STEP);acc-=STEP;n++;if(st!=='play'){acc=0;break;}}}else acc=0;
+  if(st==='play'){acc+=el;let n=0;while(acc>=STEP&&n<8){update(STEP);acc-=STEP;n++;if(st!=='play'){acc=0;break;}}}else{acc=0;
+    if(st==='menu')for(const z of zs){const a=time*.6+z.ph;z.x+=Math.cos(a)*10*el;z.y+=Math.sin(a*.8)*10*el;const q=iso(Math.cos(a),Math.sin(a*.8));z.fx=q[0];z.fy=q[1];z.mv=true;}}
   draw();requestAnimationFrame(loop);}
-init();menu();requestAnimationFrame(loop);
+uiReady=true;init();menu();requestAnimationFrame(loop);
 }
 </script>
 </body>
